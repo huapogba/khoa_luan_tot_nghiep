@@ -1,0 +1,55 @@
+# OCR cho dataset tiếng Việt (bước 5b), dùng lại image PaddleOCR của đồ án (Dockerfile.ocr).
+#
+#   docker compose -f dataset_build\docker-compose.ocr.yml build        # lần đầu
+#   docker compose -f dataset_build\docker-compose.ocr.yml run --rm ocr-vn
+#   docker compose -f dataset_build\docker-compose.ocr.yml run --rm ocr-vn python dataset_build/draft_ocr.py --limit 5
+#
+# Đường dẫn tương đối tính từ thư mục chứa file này (dataset_build/).
+services:
+  ocr-vn:
+    build:
+      context: ..
+      dockerfile: Dockerfile.ocr
+    image: doan-ocr-processing:latest
+    working_dir: /app
+    command: ["python", "dataset_build/draft_ocr.py"]
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./:/app/dataset_build
+      - paddle_models:/root/.paddleocr   # giữ model đã tải giữa các lần chạy
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  # PaddleOCR tìm chữ + VietOCR đọc chữ (draft_ocr_vietocr.py)
+  #   docker compose -f dataset_build\docker-compose.ocr.yml build ocr-vietocr
+  #   docker compose -f dataset_build\docker-compose.ocr.yml run --rm ocr-vietocr python dataset_build/draft_ocr_vietocr.py --limit 20
+  ocr-vietocr:
+    build:
+      context: ..
+      dockerfile: dataset_build/Dockerfile.ocr-vietocr
+    image: doan-ocr-vietocr:latest
+    working_dir: /app
+    command: ["python", "dataset_build/draft_ocr_vietocr.py"]
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./:/app/dataset_build
+      - paddle_models:/root/.paddleocr
+      - vietocr_models:/root/.cache/vietocr   # weights VietOCR
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  paddle_models:
+  vietocr_models:

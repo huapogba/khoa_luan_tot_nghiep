@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Viewer</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 50px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            background: #1f2937;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        video {
+            width: 100%;
+            max-height: 550px;
+            background: black;
+            border-radius: 12px;
+        }
+
+        .info {
+            margin-top: 15px;
+            padding: 15px;
+            background: #1f2937;
+            border-radius: 8px;
+            color: #d1d5db;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            color: #f87171;
+        }
+
+        @media (max-width: 600px) {
+            .search-box {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Video Viewer</h1>
+
+        <!-- Search video -->
+        <div class="search-box">
+
+            <input
+                type="text"
+                id="videoName"
+                placeholder="Nhập tên video, ví dụ: video0.mp4"
+                onkeydown="if(event.key === 'Enter') playVideo()"
+            >
+
+            <button onclick="playVideo()">
+                Phát video
+            </button>
+
+        </div>
+
+        <!-- Video player -->
+        <video id="videoPlayer" controls preload="metadata">
+            Trình duyệt không hỗ trợ video.
+        </video>
+
+        <!-- Video information -->
+        <div class="info" id="videoInfo">
+            Nhập tên video để bắt đầu phát.
+        </div>
+
+    </div>
+
+    <script>
+
+        function playVideo() {
+
+            let name = document.getElementById("videoName").value.trim();
+
+            const player = document.getElementById("videoPlayer");
+            const info = document.getElementById("videoInfo");
+
+            // 1. Kiểm tra input rỗng
+            if (!name) {
+                info.textContent = "Vui lòng nhập tên video!";
+                info.className = "info error";
+                return;
+            }
+
+            // 2. Chỉ nhận tên file, không nhận đường dẫn
+            if (
+                name.includes("/") ||
+                name.includes("\\") ||
+                name.includes("..")
+            ) {
+                info.textContent = "Tên video không hợp lệ!";
+                info.className = "info error";
+                return;
+            }
+
+            // 3. Tự động thêm đuôi mp4
+            if (!name.toLowerCase().endsWith(".mp4")) {
+                name += ".mp4";
+            }
+
+            // 4. Tạo đường dẫn video
+            const videoPath = "clips/" + encodeURIComponent(name);
+
+            // 5. Xóa video cũ
+            player.pause();
+            player.removeAttribute("src");
+            player.load();
+
+            // 6. Xử lý khi video tải thành công
+            player.onloadedmetadata = function () {
+
+                info.textContent = "Đang phát: " + name;
+                info.className = "info";
+
+                player.play().catch(error => {
+                    info.textContent =
+                        "Không thể tự động phát video: " + error.message;
+                });
+
+            };
+
+            // 7. Xử lý khi không tải được video
+            player.onerror = function () {
+
+                info.textContent =
+                    "Không tìm thấy video hoặc định dạng không hỗ trợ: " + name;
+
+                info.className = "info error";
+
+            };
+
+            // 8. Load video
+            player.src = videoPath;
+            player.load();
+
+        }
+
+    </script>
+
+</body>
+
+</html>
+

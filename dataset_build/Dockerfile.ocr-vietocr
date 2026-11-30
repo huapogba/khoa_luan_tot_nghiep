@@ -1,0 +1,25 @@
+# Image cho draft_ocr_vietocr.py: PaddleOCR (detection) + VietOCR (recognition, PyTorch).
+# Build TIẾP từ image PaddleOCR đã có sẵn (doan-ocr-processing, build từ Dockerfile.ocr),
+# chỉ cài thêm torch + vietocr -> không cài lại paddle, không đụng image gốc.
+#
+#   docker compose -f dataset_build\docker-compose.ocr.yml build ocr-vietocr
+
+ARG BASE_IMAGE=doan-ocr-processing:latest
+FROM ${BASE_IMAGE}
+
+WORKDIR /app
+
+# PyTorch bản CUDA 11.8 (wheel tự mang CUDA runtime, chạy chung được với paddle cu11.7).
+RUN pip install --no-cache-dir torch==2.1.2 torchvision==0.16.2 \
+        --index-url https://download.pytorch.org/whl/cu118
+
+# --no-deps: vietocr kéo theo albumentations/imgaug/opencv-python có thể phá numpy<2 và
+# opencv-headless mà paddleocr đang dùng; predictor chỉ cần các gói dưới đây.
+# pillow<10: vietocr còn dùng Image.ANTIALIAS (đã bị bỏ ở Pillow 10).
+RUN pip install --no-cache-dir --no-deps vietocr==0.3.13 \
+    && pip install --no-cache-dir einops gdown pyyaml requests tqdm "pillow<10"
+
+# Kiểm tra import ngay lúc build để lỗi lộ sớm.
+RUN python -c "from vietocr.tool.predictor import Predictor; from vietocr.tool.config import Cfg; import paddleocr, torch; print('ok', torch.__version__)"
+
+CMD ["python", "dataset_build/draft_ocr_vietocr.py"]
