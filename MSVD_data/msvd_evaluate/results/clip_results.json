@@ -1,0 +1,31 @@
+{
+  "evaluation": {
+    "dataset": "MSVD (test, official split)",
+    "protocol": "all captions",
+    "candidate_videos": 670,
+    "queries": 27763,
+    "model": "openai/clip-vit-base-patch32",
+    "frames": 12,
+    "pooling": "mean of frame embeddings"
+  },
+  "metrics": {
+    "t2v": {
+      "queries": 27763,
+      "R@1": 0.37233007960234843,
+      "R@5": 0.6395922630839607,
+      "R@10": 0.7356913878183193,
+      "MRR": 0.494568645568993,
+      "MdR": 3.0,
+      "MeanRank": 20.07401937830926
+    },
+    "v2t": {
+      "queries": 670,
+      "R@1": 0.6014925373134329,
+      "R@5": 0.7985074626865671,
+      "R@10": 0.8597014925373134,
+      "MRR": 0.6861102382810408,
+      "MdR": 1.0,
+      "MeanRank": 8.346268656716418
+    }
+  }
+}

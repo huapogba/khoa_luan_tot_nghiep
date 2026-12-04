@@ -1,0 +1,25 @@
+# PyTorch is used by Qwen, audio, and the retrieval baselines.
+# Install the CUDA-compatible PyTorch build for your machine if using an NVIDIA GPU.
+torch
+torchvision
+
+# Shared utilities and CLIP-family / LanguageBind / X-CLIP baselines.
+numpy
+Pillow
+tqdm
+opencv-python
+transformers>=4.57.0
+
+# Qwen3-VL video embedding and FAISS evaluation.
+sentence-transformers
+qwen-vl-utils
+accelerate
+faiss-cpu
+
+# Audio transcription and dataset download.
+faster-whisper
+av
+huggingface_hub
+
+# OCR is intentionally excluded: install it in the dedicated Docker image
+# using the repository-root requirements-ocr.txt to avoid dependency conflicts.

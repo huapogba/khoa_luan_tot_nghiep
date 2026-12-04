@@ -1,0 +1,23 @@
+# Shared pipeline and downloader
+yt-dlp
+numpy
+opencv-python
+requests
+Pillow<10
+tqdm
+
+# ASR
+faster-whisper
+
+# Query generation and retrieval/reranking
+openai
+torch
+sentence-transformers>=6
+transformers>=4.57.0
+qwen-vl-utils
+accelerate
+faiss-cpu
+
+# OCR dependencies are managed by the dedicated Docker image:
+# paddleocr==2.7.3
+# vietocr==0.3.13
