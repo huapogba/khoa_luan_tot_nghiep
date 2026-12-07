@@ -1,0 +1,31 @@
+{
+  "evaluation": {
+    "dataset": "MSVD (test, official split)",
+    "protocol": "all captions",
+    "candidate_videos": 670,
+    "queries": 27763,
+    "model": "LanguageBind/LanguageBind_Video_FT",
+    "frames": 8,
+    "score": "cosine(caption embedding, video embedding)"
+  },
+  "metrics": {
+    "t2v": {
+      "queries": 27763,
+      "R@1": 0.5445737132154306,
+      "R@5": 0.8039477001764939,
+      "R@10": 0.8775708677016173,
+      "MRR": 0.6606516953951801,
+      "MdR": 1.0,
+      "MeanRank": 9.531426719014515
+    },
+    "v2t": {
+      "queries": 670,
+      "R@1": 0.7761194029850746,
+      "R@5": 0.9134328358208955,
+      "R@10": 0.9537313432835821,
+      "MRR": 0.8403621812688715,
+      "MdR": 1.0,
+      "MeanRank": 3.011940298507463
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "evaluation": {
+    "dataset": "MSVD (test, official split)",
+    "protocol": "all captions",
+    "candidate_videos": 670,
+    "queries": 27763,
+    "model": "microsoft/xclip-base-patch32",
+    "frames": 8,
+    "score": "cos(text + PromptGenerator(text, video patches), MIT video embedding)"
+  },
+  "metrics": {
+    "t2v": {
+      "queries": 27763,
+      "R@1": 0.06523070273385441,
+      "R@5": 0.14115909663941217,
+      "R@10": 0.1892086590065915,
+      "MRR": 0.10873658905563519,
+      "MdR": 123.0,
+      "MeanRank": 187.92961855707236
+    },
+    "v2t": {
+      "queries": 670,
+      "R@1": 0.4014925373134328,
+      "R@5": 0.6358208955223881,
+      "R@10": 0.7313432835820896,
+      "MRR": 0.5137701783656398,
+      "MdR": 2.0,
+      "MeanRank": 33.8
+    }
+  }
+}

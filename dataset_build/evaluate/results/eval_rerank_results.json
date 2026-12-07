@@ -1,0 +1,348 @@
+{
+  "config": {
+    "reranker": {
+      "type": "video",
+      "model": "Qwen/Qwen3-VL-Reranker-2B",
+      "instruction": "Retrieve videos relevant to the user's query.",
+      "fps": 0.5,
+      "max_frames": 8,
+      "frame_size": 448,
+      "max_video_tokens": 256,
+      "vision_cache": true
+    },
+    "topk": 15,
+    "alphas": [
+      0.5
+    ],
+    "stage1": {
+      "w_vlm": 1.0,
+      "w_ocr": 0.3,
+      "w_asr": 0.3,
+      "w_dense": 0.5,
+      "bonus_min": 0.3
+    },
+    "n_queries": 20,
+    "n_clips": 360,
+    "gt_in_topk": 95.0
+  },
+  "results": {
+    "vlm only": {
+      "all": {
+        "R@1": 60.0,
+        "R@5": 65.0,
+        "R@10": 75.0,
+        "MRR": 64.82554956765314,
+        "MedR": 1.0,
+        "n": 20
+      },
+      "ocr": {
+        "R@1": 33.33333333333333,
+        "R@5": 33.33333333333333,
+        "R@10": 33.33333333333333,
+        "MRR": 36.764705882352935,
+        "MedR": 12.0,
+        "n": 3
+      },
+      "speech": {
+        "R@1": 57.14285714285714,
+        "R@5": 57.14285714285714,
+        "R@10": 85.71428571428571,
+        "MRR": 60.802721088435376,
+        "MedR": 1.0,
+        "n": 7
+      },
+      "visual": {
+        "R@1": 70.0,
+        "R@5": 80.0,
+        "R@10": 80.0,
+        "MRR": 76.05978260869566,
+        "MedR": 1.0,
+        "n": 10
+      }
+    },
+    "vlm+ocr+asr (bonus)": {
+      "all": {
+        "R@1": 45.0,
+        "R@5": 80.0,
+        "R@10": 95.0,
+        "MRR": 60.066558441558435,
+        "MedR": 2.0,
+        "n": 20
+      },
+      "ocr": {
+        "R@1": 0.0,
+        "R@5": 66.66666666666666,
+        "R@10": 100.0,
+        "MRR": 32.53968253968254,
+        "MedR": 3.0,
+        "n": 3
+      },
+      "speech": {
+        "R@1": 57.14285714285714,
+        "R@5": 85.71428571428571,
+        "R@10": 100.0,
+        "MRR": 70.23809523809524,
+        "MedR": 1.0,
+        "n": 7
+      },
+      "visual": {
+        "R@1": 50.0,
+        "R@5": 80.0,
+        "R@10": 90.0,
+        "MRR": 61.20454545454545,
+        "MedR": 1.5,
+        "n": 10
+      }
+    },
+    "rerank top-15 (video only)": {
+      "all": {
+        "R@1": 35.0,
+        "R@5": 70.0,
+        "R@10": 85.0,
+        "MRR": 51.752941502941496,
+        "MedR": 2.0,
+        "n": 20
+      },
+      "ocr": {
+        "R@1": 0.0,
+        "R@5": 0.0,
+        "R@10": 66.66666666666666,
+        "MRR": 11.495911495911496,
+        "MedR": 9.0,
+        "n": 3
+      },
+      "speech": {
+        "R@1": 28.57142857142857,
+        "R@5": 71.42857142857143,
+        "R@10": 85.71428571428571,
+        "MRR": 45.86080586080587,
+        "MedR": 3.0,
+        "n": 7
+      },
+      "visual": {
+        "R@1": 50.0,
+        "R@5": 90.0,
+        "R@10": 90.0,
+        "MRR": 67.95454545454544,
+        "MedR": 1.5,
+        "n": 10
+      }
+    },
+    "rerank top-15 (video alpha=0.5)": {
+      "all": {
+        "R@1": 50.0,
+        "R@5": 80.0,
+        "R@10": 95.0,
+        "MRR": 63.81655844155845,
+        "MedR": 1.5,
+        "n": 20
+      },
+      "ocr": {
+        "R@1": 0.0,
+        "R@5": 66.66666666666666,
+        "R@10": 100.0,
+        "MRR": 28.09523809523809,
+        "MedR": 5.0,
+        "n": 3
+      },
+      "speech": {
+        "R@1": 57.14285714285714,
+        "R@5": 71.42857142857143,
+        "R@10": 100.0,
+        "MRR": 68.45238095238095,
+        "MedR": 1.0,
+        "n": 7
+      },
+      "visual": {
+        "R@1": 60.0,
+        "R@5": 90.0,
+        "R@10": 90.0,
+        "MRR": 71.28787878787878,
+        "MedR": 1.0,
+        "n": 10
+      }
+    }
+  },
+  "per_query": [
+    {
+      "text": "2 người phụ nữ trong trang phục đỏ đang cầm cúp",
+      "gt": "cx5oCfQTiak_27_47",
+      "source": "visual",
+      "rank[vlm only]": 2,
+      "rank[vlm+ocr+asr (bonus)]": 4,
+      "rank[rerank top-15 (video only)]": 2,
+      "rank[rerank top-15 (video alpha=0.5)]": 3
+    },
+    {
+      "text": "chị Thảo đang đưa cây vào máy để xay",
+      "gt": "5oEP_Z3QNAE_439_459",
+      "source": "visual",
+      "rank[vlm only]": 1,
+      "rank[vlm+ocr+asr (bonus)]": 1,
+      "rank[rerank top-15 (video only)]": 1,
+      "rank[rerank top-15 (video alpha=0.5)]": 1
+    },
+    {
+      "text": "Pele được chẩn đoán mắc bệnh tim và thận, nhiễm trùng đường hô hấp",
+      "gt": "pQH9f84QRYQ_61_81",
+      "source": "speech",
+      "rank[vlm only]": 1,
+      "rank[vlm+ocr+asr (bonus)]": 1,
+      "rank[rerank top-15 (video only)]": 5,
+      "rank[rerank top-15 (video alpha=0.5)]": 1
+    },
+    {
+      "text": "công an tp.hcm bắt giữ ma túy",
+      "gt": "xZWjpSF759s_98_118",
+      "source": "ocr",
+      "rank[vlm only]": 51,
+      "rank[vlm+ocr+asr (bonus)]": 2,
+      "rank[rerank top-15 (video only)]": 11,
+      "rank[rerank top-15 (video alpha=0.5)]": 5
+    },
+    {
+      "text": "lũ lụt ảnh hưởng đến các công trình dân sinh và đường đi",
+      "gt": "wth5sn5f5eQ_134_154",
+      "source": "visual",
+      "rank[vlm only]": 23,
+      "rank[vlm+ocr+asr (bonus)]": 8,
+      "rank[rerank top-15 (video only)]": 4,
+      "rank[rerank top-15 (video alpha=0.5)]": 4
+    },
+    {
+      "text": "người bị kẹt cảm thấy khó thở",
+      "gt": "FBio3-aCvXI_11_31",
+      "source": "speech",
+      "rank[vlm only]": 1,
+      "rank[vlm+ocr+asr (bonus)]": 1,
+      "rank[rerank top-15 (video only)]": 1,
+      "rank[rerank top-15 (video alpha=0.5)]": 1
+    },
+    {
+      "text": "các bé đã rất hào hứng chuẩn bị trang phục và dụng cụ cần thiết để tham gia vào bữa tiệc nước",
+      "gt": "y9aLGClcgmo_13_33",
+      "source": "speech",
+      "rank[vlm only]": 1,
+      "rank[vlm+ocr+asr (bonus)]": 1,
+      "rank[rerank top-15 (video only)]": 2,
+      "rank[rerank top-15 (video alpha=0.5)]": 1
+    },
+    {
+      "text": "Người dân đang đưa bệnh nhân vào xe cứu thương",
+      "gt": "0cVLialvVrE_291_311",
+      "source": "visual",
+      "rank[vlm only]": 1,
+      "rank[vlm+ocr+asr (bonus)]": 5,
+      "rank[rerank top-15 (video only)]": 2,
+      "rank[rerank top-15 (video alpha=0.5)]": 2
+    },
+    {
+      "text": "UBND xã Kiến Thành nợ 80 triệu đồng từ năm 2013",
+      "gt": "y_nKmh3KArg_159_179",
+      "source": "speech",
+      "rank[vlm only]": 1,
+      "rank[vlm+ocr+asr (bonus)]": 1,
+      "rank[rerank top-15 (video only)]": 1,
+      "rank[rerank top-15 (video alpha=0.5)]": 1
+    },
+    {
+      "text": "bệnh nhân được tiến hành mổ nội soi",
+      "gt": "UoTsQLbZAnQ_55_75",
+      "source": "speech",
+      "rank[vlm only]": 75,
+      "rank[vlm+ocr+asr (bonus)]": 4,
+      "rank[rerank top-15 (video only)]": 13,
+      "rank[rerank top-15 (video alpha=0.5)]": 6
+    },
+    {
+      "text": "lễ hội Nghinh Ông ở biển Cần Giờ",
+      "gt": "EfVQn7NmB0Y_41_61",
+      "source": "visual",
+      "rank[vlm only]": 1,
+      "rank[vlm+ocr+asr (bonus)]": 2,
+      "rank[rerank top-15 (video only)]": 1,
+      "rank[rerank top-15 (video alpha=0.5)]": 1
+    },
+    {
+      "text": "người chơi số 23 của đội tuyển Tây Ban Nha",
+      "gt": "5p9qvYDZFTY_63_83",
+      "source": "ocr",
+      "rank[vlm only]": 1,
+      "rank[vlm+ocr+asr (bonus)]": 3,
+      "rank[rerank top-15 (video only)]": 7,
+      "rank[rerank top-15 (video alpha=0.5)]": 2
+    },
+    {
+      "text": "người phụ nữ ngồi trên xuồng đang nói chuyện trước micro",
+      "gt": "wth5sn5f5eQ_43_63",
+      "source": "visual",
+      "rank[vlm only]": 16,
+      "rank[vlm+ocr+asr (bonus)]": 22,
+      "rank[rerank top-15 (video only)]": 22,
+      "rank[rerank top-15 (video alpha=0.5)]": 22
+    },
+    {
+      "text": "ngọn lửa bốc cháy và làn khói đen bay lên cao",
+      "gt": "EMfxKpNtdtE_88_108",
+      "source": "visual",
+      "rank[vlm only]": 1,
+      "rank[vlm+ocr+asr (bonus)]": 1,
+      "rank[rerank top-15 (video only)]": 2,
+      "rank[rerank top-15 (video alpha=0.5)]": 1
+    },
+    {
+      "text": "xe máy cũ bị đắp chiếu",
+      "gt": "rkmpLZPs-lE_148_168",
+      "source": "visual",
+      "rank[vlm only]": 1,
+      "rank[vlm+ocr+asr (bonus)]": 1,
+      "rank[rerank top-15 (video only)]": 1,
+      "rank[rerank top-15 (video alpha=0.5)]": 1
+    },
+    {
+      "text": "ngọn lửa sau 2 ngày mới được dập tắt hoàn toàn",
+      "gt": "EMfxKpNtdtE_88_108",
+      "source": "visual",
+      "rank[vlm only]": 1,
+      "rank[vlm+ocr+asr (bonus)]": 1,
+      "rank[rerank top-15 (video only)]": 1,
+      "rank[rerank top-15 (video alpha=0.5)]": 1
+    },
+    {
+      "text": "Công ty vàng bạc đá quý Sài Gòn niêm yết giá vàng SJC",
+      "gt": "yfWteMD9iBs_13_33",
+      "source": "speech",
+      "rank[vlm only]": 7,
+      "rank[vlm+ocr+asr (bonus)]": 2,
+      "rank[rerank top-15 (video only)]": 3,
+      "rank[rerank top-15 (video alpha=0.5)]": 2
+    },
+    {
+      "text": "Nước có nhiều bọt, sóng và xoáy, cho thấy dòng chảy khá dữ dội",
+      "gt": "3mq6C_d8h1M_14_34",
+      "source": "ocr",
+      "rank[vlm only]": 12,
+      "rank[vlm+ocr+asr (bonus)]": 7,
+      "rank[rerank top-15 (video only)]": 9,
+      "rank[rerank top-15 (video alpha=0.5)]": 7
+    },
+    {
+      "text": "một túi nhựa trong nước trong bồn cầu",
+      "gt": "rjsZwsbwydk_111_131",
+      "source": "visual",
+      "rank[vlm only]": 1,
+      "rank[vlm+ocr+asr (bonus)]": 1,
+      "rank[rerank top-15 (video only)]": 1,
+      "rank[rerank top-15 (video alpha=0.5)]": 1
+    },
+    {
+      "text": "nhiệt độ cao nhất 35 độ C",
+      "gt": "ymSMx6lvYiY_99_119",
+      "source": "speech",
+      "rank[vlm only]": 10,
+      "rank[vlm+ocr+asr (bonus)]": 6,
+      "rank[rerank top-15 (video only)]": 10,
+      "rank[rerank top-15 (video alpha=0.5)]": 8
+    }
+  ]
+}

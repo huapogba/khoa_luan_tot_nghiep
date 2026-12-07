@@ -1,0 +1,31 @@
+{
+  "evaluation": {
+    "dataset": "MSVD (test, official split)",
+    "protocol": "all captions",
+    "candidate_videos": 670,
+    "queries": 27763,
+    "model": "C:\\Users\\ADMIN\\Desktop\\do an\\MSVD_data\\msvd_evaluate\\checkpoints\\clip4clip_msvd",
+    "frames": 12,
+    "pooling": "mean of frame embeddings"
+  },
+  "metrics": {
+    "t2v": {
+      "queries": 27763,
+      "R@1": 0.4548139610272665,
+      "R@5": 0.7468933472607427,
+      "R@10": 0.8360047545294097,
+      "MRR": 0.5852639014226556,
+      "MdR": 2.0,
+      "MeanRank": 10.703058026870295
+    },
+    "v2t": {
+      "queries": 670,
+      "R@1": 0.6805970149253732,
+      "R@5": 0.8432835820895522,
+      "R@10": 0.9059701492537313,
+      "MRR": 0.7588063198285174,
+      "MdR": 1.0,
+      "MeanRank": 5.916417910447761
+    }
+  }
+}

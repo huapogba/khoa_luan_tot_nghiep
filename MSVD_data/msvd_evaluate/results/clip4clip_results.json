@@ -1,0 +1,31 @@
+{
+  "evaluation": {
+    "dataset": "MSVD (test, official split)",
+    "protocol": "all captions",
+    "candidate_videos": 670,
+    "queries": 27763,
+    "model": "Searchium-ai/clip4clip-webvid150k",
+    "frames": 12,
+    "pooling": "mean of frame embeddings"
+  },
+  "metrics": {
+    "t2v": {
+      "queries": 27763,
+      "R@1": 0.41130281309656735,
+      "R@5": 0.690019090155963,
+      "R@10": 0.7844253142671902,
+      "MRR": 0.5378304050481202,
+      "MdR": 2.0,
+      "MeanRank": 15.043835320390448
+    },
+    "v2t": {
+      "queries": 670,
+      "R@1": 0.6268656716417911,
+      "R@5": 0.8029850746268656,
+      "R@10": 0.8597014925373134,
+      "MRR": 0.7049772977781967,
+      "MdR": 1.0,
+      "MeanRank": 12.773134328358209
+    }
+  }
+}

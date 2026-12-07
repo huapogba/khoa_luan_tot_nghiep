@@ -1,0 +1,20 @@
+services:
+  ocr:
+    build:
+      context: ../..
+      dockerfile: MSVD_data/processing/Dockerfile.ocr
+    image: doan-msvd-ocr:latest
+    volumes:
+      - ../Video/test:/app/MSVD_data/Video/test:ro
+      - ./data:/app/MSVD_data/processing/data
+      - ocr_model_cache:/root/.paddleocr
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  ocr_model_cache:
