@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tìm kiếm video</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+    <div class="sidebar">
+        <h2>Tìm kiếm video</h2>
+
+        <div class="menu-group">
+            <label for="query">Nội dung cần tìm</label>
+            <input type="text" id="query" placeholder="Ví dụ: xe máy va chạm trên đường">
+        </div>
+
+        <div class="menu-group">
+            <label for="topk">Số kết quả mỗi trang</label>
+            <select id="topk">
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+            </select>
+        </div>
+
+        <fieldset class="search-modes">
+            <legend>Phương thức tìm kiếm</legend>
+            <label><input type="checkbox" name="mode" value="vlm" checked> Qwen3-VL (hình ảnh)</label>
+            <label><input type="checkbox" name="mode" value="ocr"> OCR</label>
+            <label><input type="checkbox" name="mode" value="asr"> ASR</label>
+            <label><input type="checkbox" name="mode" value="reranker"> Video reranker</label>
+        </fieldset>
+        <p class="mode-help">Có thể chạy riêng Qwen3-VL, OCR hoặc ASR. OCR tìm chữ trong khung hình; ASR tìm lời thoại.</p>
+
+        <button onclick="search()">Tìm kiếm</button>
+        <p id="datasetStatus" class="dataset-status" role="status" aria-live="polite">
+            Đang tải thông tin dataset…
+        </p>
+    </div>
+
+    <div class="main">
+        <h1>Kết quả tìm kiếm</h1>
+        <video id="videoPlayer" controls aria-label="Video đang chọn"></video>
+
+        <div class="pagination">
+            <button onclick="changePage(-1)">← Trước</button>
+            <span id="pageInfo">Trang 1</span>
+            <button onclick="changePage(1)">Sau →</button>
+        </div>
+
+        <p id="searchStatus" role="status" aria-live="polite"></p>
+        <div id="results" class="gallery"></div>
+
+    </div>
+
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>

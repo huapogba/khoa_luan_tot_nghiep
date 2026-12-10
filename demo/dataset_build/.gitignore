@@ -1,0 +1,27 @@
+# Local source videos and generated clips
+/raw/
+/clips/
+
+# Generated processing artifacts
+/bin/
+/clips.json
+/drafts*.json
+/processing/json/*.json
+/processing/json/*.npy
+/processing/json/*.faiss
+/evaluate/drafts_queries*.json
+/evaluate/results/
+/Qwen3-VL-Reranker-2B-INT8/
+/Qwen3-VL-Reranker-2B-BNB-INT8/
+/Qwen3-VL-Reranker-2B-FP16/
+
+# Python artifacts and local configuration
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+
+# Temporary output files
+*.tmp
+*.tmp.mp4

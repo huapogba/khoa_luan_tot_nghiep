@@ -1,0 +1,13 @@
+{
+  "__version__": {
+    "pytorch": "2.13.0+cu126",
+    "sentence_transformers": "6.0.1",
+    "transformers": "5.17.0"
+  },
+  "activation_fn": "torch.nn.modules.linear.Identity",
+  "default_prompt_name": "query",
+  "model_type": "CrossEncoder",
+  "prompts": {
+    "query": "Retrieve text relevant to the user's query."
+  }
+}

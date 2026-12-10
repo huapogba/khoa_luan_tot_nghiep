@@ -1,0 +1,92 @@
+[
+  {
+    "video_id": "video_01",
+    "video": "video_01.mp4",
+    "path": "data/clips/video_01.mp4",
+    "clip_path": "data/clips/video_01.mp4",
+    "start": 0.0,
+    "end": 5.0,
+    "text": "Cảnh giao thông đông đúc trong thành phố, nhiều phương tiện lưu thông.",
+    "summary": "Cảnh giao thông đông đúc trong thành phố, nhiều phương tiện lưu thông."
+  },
+  {
+    "video_id": "video_01",
+    "video": "video_01.mp4",
+    "path": "data/clips/video_01.mp4",
+    "clip_path": "data/clips/video_01.mp4",
+    "start": 5.0,
+    "end": 10.0,
+    "text": "Nhân viên kiểm tra an toàn và chủ động xử lý sự cố giao thông.",
+    "summary": "Nhân viên kiểm tra an toàn và chủ động xử lý sự cố giao thông."
+  },
+  {
+    "video_id": "video_01",
+    "video": "video_01.mp4",
+    "path": "data/clips/video_01.mp4",
+    "clip_path": "data/clips/video_01.mp4",
+    "start": 10.0,
+    "end": 15.0,
+    "text": "Hệ thống giám sát camera phát hiện xe vượt đèn đỏ ở ngã tư.",
+    "summary": "Hệ thống giám sát camera phát hiện xe vượt đèn đỏ ở ngã tư."
+  },
+  {
+    "video_id": "video_02",
+    "video": "video_02.mp4",
+    "path": "data/clips/video_02.mp4",
+    "clip_path": "data/clips/video_02.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "text": "Hệ thống dây chuyền sản xuất hoạt động liên tục, kiểm soát chất lượng.",
+    "summary": "Hệ thống dây chuyền sản xuất hoạt động liên tục, kiểm soát chất lượng."
+  },
+  {
+    "video_id": "video_02",
+    "video": "video_02.mp4",
+    "path": "data/clips/video_02.mp4",
+    "clip_path": "data/clips/video_02.mp4",
+    "start": 6.0,
+    "end": 12.0,
+    "text": "Nhân viên giám sát và chỉnh sửa chương trình máy móc để tăng hiệu suất.",
+    "summary": "Nhân viên giám sát và chỉnh sửa chương trình máy móc để tăng hiệu suất."
+  },
+  {
+    "video_id": "video_02",
+    "video": "video_02.mp4",
+    "path": "data/clips/video_02.mp4",
+    "clip_path": "data/clips/video_02.mp4",
+    "start": 12.0,
+    "end": 18.0,
+    "text": "Sản phẩm hoàn thiện được đóng gói và chuyển đến kho lưu trữ.",
+    "summary": "Sản phẩm hoàn thiện được đóng gói và chuyển đến kho lưu trữ."
+  },
+  {
+    "video_id": "video_03",
+    "video": "video_03.mp4",
+    "path": "data/clips/video_03.mp4",
+    "clip_path": "data/clips/video_03.mp4",
+    "start": 0.0,
+    "end": 7.0,
+    "text": "Đội ngũ khảo sát thực địa kiểm tra điều kiện thời tiết và mặt đất.",
+    "summary": "Đội ngũ khảo sát thực địa kiểm tra điều kiện thời tiết và mặt đất."
+  },
+  {
+    "video_id": "video_03",
+    "video": "video_03.mp4",
+    "path": "data/clips/video_03.mp4",
+    "clip_path": "data/clips/video_03.mp4",
+    "start": 7.0,
+    "end": 14.0,
+    "text": "Nhóm kỹ thuật thu thập dữ liệu bằng máy ảnh và thiết bị đo lường.",
+    "summary": "Nhóm kỹ thuật thu thập dữ liệu bằng máy ảnh và thiết bị đo lường."
+  },
+  {
+    "video_id": "video_03",
+    "video": "video_03.mp4",
+    "path": "data/clips/video_03.mp4",
+    "clip_path": "data/clips/video_03.mp4",
+    "start": 14.0,
+    "end": 20.0,
+    "text": "Báo cáo kết quả khảo sát được tổng hợp để đưa ra quyết định tiếp theo.",
+    "summary": "Báo cáo kết quả khảo sát được tổng hợp để đưa ra quyết định tiếp theo."
+  }
+]
