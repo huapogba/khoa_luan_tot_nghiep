@@ -1,0 +1,89 @@
+[
+  {
+    "video_id": "video_01",
+    "video": "video_01.mp4",
+    "path": "video_01.mp4",
+    "clip_path": "data/clips/video_01.mp4",
+    "start": 0.0,
+    "end": 15.0,
+    "audio": "Cảnh giao thông đông đúc trong thành phố, nhiều phương tiện lưu thông.\nNhân viên kiểm tra an toàn và chủ động xử lý sự cố giao thông.\nHệ thống giám sát camera phát hiện xe vượt đèn đỏ ở ngã tư.",
+    "audio_phrases": [
+      {
+        "text": "Cảnh giao thông đông đúc trong thành phố, nhiều phương tiện lưu thông.",
+        "score": 1.0,
+        "start": 0.0,
+        "end": 5.0
+      },
+      {
+        "text": "Nhân viên kiểm tra an toàn và chủ động xử lý sự cố giao thông.",
+        "score": 1.0,
+        "start": 5.0,
+        "end": 10.0
+      },
+      {
+        "text": "Hệ thống giám sát camera phát hiện xe vượt đèn đỏ ở ngã tư.",
+        "score": 1.0,
+        "start": 10.0,
+        "end": 15.0
+      }
+    ]
+  },
+  {
+    "video_id": "video_02",
+    "video": "video_02.mp4",
+    "path": "video_02.mp4",
+    "clip_path": "data/clips/video_02.mp4",
+    "start": 0.0,
+    "end": 18.0,
+    "audio": "Hệ thống dây chuyền sản xuất hoạt động liên tục, kiểm soát chất lượng.\nNhân viên giám sát và chỉnh sửa chương trình máy móc để tăng hiệu suất.\nSản phẩm hoàn thiện được đóng gói và chuyển đến kho lưu trữ.",
+    "audio_phrases": [
+      {
+        "text": "Hệ thống dây chuyền sản xuất hoạt động liên tục, kiểm soát chất lượng.",
+        "score": 1.0,
+        "start": 0.0,
+        "end": 6.0
+      },
+      {
+        "text": "Nhân viên giám sát và chỉnh sửa chương trình máy móc để tăng hiệu suất.",
+        "score": 1.0,
+        "start": 6.0,
+        "end": 12.0
+      },
+      {
+        "text": "Sản phẩm hoàn thiện được đóng gói và chuyển đến kho lưu trữ.",
+        "score": 1.0,
+        "start": 12.0,
+        "end": 18.0
+      }
+    ]
+  },
+  {
+    "video_id": "video_03",
+    "video": "video_03.mp4",
+    "path": "video_03.mp4",
+    "clip_path": "data/clips/video_03.mp4",
+    "start": 0.0,
+    "end": 20.0,
+    "audio": "Đội ngũ khảo sát thực địa kiểm tra điều kiện thời tiết và mặt đất.\nNhóm kỹ thuật thu thập dữ liệu bằng máy ảnh và thiết bị đo lường.\nBáo cáo kết quả khảo sát được tổng hợp để đưa ra quyết định tiếp theo.",
+    "audio_phrases": [
+      {
+        "text": "Đội ngũ khảo sát thực địa kiểm tra điều kiện thời tiết và mặt đất.",
+        "score": 1.0,
+        "start": 0.0,
+        "end": 7.0
+      },
+      {
+        "text": "Nhóm kỹ thuật thu thập dữ liệu bằng máy ảnh và thiết bị đo lường.",
+        "score": 1.0,
+        "start": 7.0,
+        "end": 14.0
+      },
+      {
+        "text": "Báo cáo kết quả khảo sát được tổng hợp để đưa ra quyết định tiếp theo.",
+        "score": 1.0,
+        "start": 14.0,
+        "end": 20.0
+      }
+    ]
+  }
+]
