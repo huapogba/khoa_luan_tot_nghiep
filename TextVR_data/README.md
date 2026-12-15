@@ -200,23 +200,27 @@ Audio script hien chua co Docker Compose rieng.
 
 ## Danh gia retrieval
 
-[evaluation_textVR_full.py](evaluate/evaluation_textVR_full.py) danh gia ba nguon:
+[evaluation_textVR_full.py](evaluate/evaluation_textVR_full.py) danh gia VLM, OCR, ASR va cac bien the fusion:
 
 - VLM: cosine similarity giua query embedding va FAISS video embedding.
 - OCR: BM25 tren text OCR.
-- Fusion: VLM + OCR confidence bonus.
+- ASR: BM25 tren transcript giọng nói.
+- `vlm_ocr`: VLM + OCR confidence bonus.
+- `vlm_asr`: VLM + ASR confidence bonus.
+- `fusion`: VLM + OCR + ASR confidence bonus.
 
-Mac dinh doc annotation va 3 file trong `processing/data`:
+Mac dinh doc annotation va cac file trong `processing/data`:
 
 - `TextVR_test.json`
 - `index_textVR.faiss`
 - `metadata_textVR.json`
 - OCR: `metadata_textvr_ocr_2.json`
+- ASR: `metadata_textvr_audio.json`
 
 Chay day du:
 
 ```powershell
-cd "C:\Users\ADMIN\Desktop\do an\TextVR_data"
+cd "C:\Users\ADMIN\Desktop\tan\TextVR_data"
 python evaluate\evaluation_textVR_full.py
 ```
 
@@ -230,7 +234,18 @@ Chi dinh file OCR tu tao bang pipeline:
 
 ```powershell
 python evaluate\evaluation_textVR_full.py `
-  --ocr "C:\Users\ADMIN\Desktop\do an\TextVR_data\processing\data\metadata_textvr_ocr.json"
+  --ocr "C:\Users\ADMIN\Desktop\tan\TextVR_data\processing\data\metadata_textvr_ocr.json" `
+  --audio "C:\Users\ADMIN\Desktop\tan\TextVR_data\processing\data\metadata_textvr_audio.json"
+```
+
+Tuy chinh rieng trong so OCR va ASR:
+
+```powershell
+python evaluate\evaluation_textVR_full.py `
+  --ocr-bonus-weight 0.2 `
+  --asr-bonus-weight 0.2 `
+  --ocr-min-score 1 `
+  --asr-min-score 1
 ```
 
 Ket qua mac dinh:
@@ -240,6 +255,21 @@ TextVR_data/evaluation_textVR_full_results.json
 ```
 
 Metrics bao gom R@1, R@5, R@10, MRR, Median Rank, Mean Rank va ket qua theo tung category.
+
+Ket qua hien co tren 2727 query va 2727 candidate video:
+
+| Phuong phap | R@1 | R@5 | R@10 | MRR | Median Rank | Mean Rank |
+|---|---:|---:|---:|---:|---:|---:|
+| VLM | 27.50% | 44.48% | 61.50% | 0.3695 | 4.0 | 36.13 |
+| OCR | 20.50% | 33.48% | 38.47% | 0.2632 | 60.0 | 1295.78 |
+| ASR | 0.00% | 0.00% | 0.00% | 0.0000 | 0.0 | 0.00 |
+| VLM+OCR | 35.35% | 54.82% | 62.49% | 0.4475 | 4.0 | 114.64 |
+| VLM+ASR | 27.50% | 44.48% | 61.50% | 0.3691 | 4.0 | 114.57 |
+| VLM+OCR+ASR | 35.35% | 54.82% | 62.49% | 0.4475 | 4.0 | 114.64 |
+
+Trong ket qua hien tai, ASR metadata khong co transcript nen dong ASR va `vlm_asr` khong mang lai gia tri. `vlm_ocr` va `fusion` cung cho ket qua giong nhau vi ASR khong co bonus kha dung.
+
+![TextVR retrieval metrics](image/Screenshot%202026-12-11%20230921.png)
 
 ## Luong su dung khuyen nghi
 
