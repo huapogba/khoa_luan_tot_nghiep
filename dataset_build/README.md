@@ -142,6 +142,25 @@ python -m dataset_build.evaluate.evaluate_rankers --reranker video --topk 15 --l
 Run the full index build before a full evaluation. Video reranking requires
 CUDA-enabled PyTorch and sufficient GPU memory.
 
+## Kết quả đánh giá hiện có
+
+Đánh giá toàn bộ 1.550 clip bằng các nguồn VLM, OCR và ASR. Mọi giá trị R@1,
+R@5 và R@10 trong bảng dưới đây được tính theo phần trăm.
+
+| Phương pháp | R@1 | R@5 | R@10 | MRR | Median Rank |
+|---|---:|---:|---:|---:|---:|
+| VLM only | 28.19 | 54.45 | 66.58 | 40.72 | 4.0 |
+| OCR only | 31.35 | 40.97 | 45.35 | 36.33 | 22.0 |
+| ASR only | 41.74 | 50.13 | 53.42 | 46.05 | 5.0 |
+| VLM + OCR bonus | 34.26 | 62.90 | 73.94 | 47.52 | 3.0 |
+| VLM + ASR bonus | 39.42 | 67.48 | 78.65 | 52.39 | 2.0 |
+| VLM + OCR + ASR bonus | 41.29 | 70.19 | 80.84 | 54.03 | 2.0 |
+| VLM + OCR + ASR RRF | 20.77 | 50.06 | 67.23 | 34.94 | 5.0 |
+
+Cơ chế additive bonus cho kết quả tốt nhất trong cấu hình hiện tại. Fusion
+OCR/ASR bằng Reciprocal Rank Fusion (RRF) thấp hơn cả fusion bonus và các
+biến thể VLM+ASR/VLM+OCR.
+
 ## Main scripts
 
 | Script | Purpose |
