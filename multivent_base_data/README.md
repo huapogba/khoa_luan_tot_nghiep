@@ -1,105 +1,95 @@
-# MultiVENT Base Data
+﻿# MultiVENT Base Data
 
-Thư mục này chứa bộ dữ liệu, video và pipeline tiền xử lý dùng để xây dựng hệ thống tìm kiếm video trên tập dữ liệu **MultiVENT**. Quy trình gồm ba nguồn đặc trưng: embedding hình ảnh/video, OCR chữ trong khung hình và transcript giọng nói.
+Thư mục này chứa dữ liệu MultiVENT Base và các pipeline để tải video, tạo embedding, trích xuất OCR/transcript, rồi đánh giá tìm kiếm video bằng mô tả `video_description`.
 
-Các kết quả đã xử lý được đánh giá bằng truy vấn `video_description` trong `multivent_base.json`. Kết quả tổng hợp hiện có trong `evaluation_multivent_full_results.json`.
+Có hai nhánh embedding độc lập:
 
-## Tổng quan dữ liệu
+1. **Qwen3-VL-Embedding-2B**: mã hóa trực tiếp video thành vector 768 chiều, evaluator dùng nhãn `vlm`.
+2. **Multilingual CLIP ViT-B/32**: mã hóa frame video bằng image encoder và mã hóa query bằng text encoder đa ngôn ngữ, vector 512 chiều, evaluator dùng nhãn `clip`.
 
-Thư mục hiện tại gồm:
+Cả hai nhánh có thể kết hợp điểm embedding với OCR và audio. Các file index của hai nhánh có tên riêng; không dùng lẫn index, embeddings, metadata giữa hai model.
 
-- `multivent_base.json`: metadata chính của bộ dữ liệu, có trường `video_id`, URL, mô tả, ngôn ngữ và sự kiện.
-- `multivent_base.csv`: bản CSV tương đương với JSON để tiện tải và phân tích.
-- `video/`: các video đã tải xuống theo `video_id`.
-- `processing/`: pipeline OCR, audio và video embedding.
-- `evaluate/`: script đánh giá kết hợp VLM + OCR + audio.
-- `evaluation_multivent_full_results.json`: kết quả đánh giá chi tiết do pipeline tạo ra.
-- `báo cáo ngày 5 tháng 10.docx`: tài liệu báo cáo đi kèm.
+## Tình trạng dữ liệu hiện có
 
-Trong trạng thái hiện tại:
-
-| Thông tin | Số lượng |
+| Hạng mục | Số lượng / thông tin |
 |---|---:|
-| Dòng metadata trong `multivent_base.json` | 2.396 |
-| Video đã tải và đã được file pipeline nhận diện | 1.406 |
+| Record trong `multivent_base.json` | 2.396 |
+| Video hiện có trong `video/` và được evaluator dùng | 1.406 |
 | English | 496 |
 | Korean | 496 |
 | Chinese | 484 |
 | Russian | 470 |
 | Arabic | 450 |
 
-Các ngôn ngữ bên trên tương ứng với tên ngôn ngữ trong JSON: `english`, `korean`, `chinese`, `russian`, `arabic`.
+Dataset có các trường chính: `video_id`, `video_URL`, `video_description`, `language`, `event_category`, `event_name`, `article_url`, `en_article_url`, `en_article_excerpt`. Ngôn ngữ trong JSON dùng các giá trị `english`, `korean`, `chinese`, `russian`, `arabic`.
 
-> Chênh lệch giữa số dòng JSON và số video hiện có là do tập dữ liệu gốc lớn hơn tập video đã tải/xử lý. Evaluation chỉ lấy các video thực sự có trong FAISS index làm candidate pool.
+Các evaluator ghép record với video qua `video_id`, loại record thiếu video khỏi candidate pool. Với dữ liệu hiện tại, cả hai nhánh đánh giá 1.406 query/candidate. Số lượng video có thể thay đổi sau khi tải thêm video và tạo lại index.
 
 ## Cấu trúc thư mục
 
 ```text
 multivent_base_data/
-├── multivent_base.json
-├── multivent_base.csv
-├── evaluation_multivent_full_results.json
+├── multivent_base.json                 # dataset JSON
+├── multivent_base.csv                  # dataset CSV
+├── video/                              # video tải về
 ├── prepare/
 │   └── download_videos.py
-├── video/
-│   ├── <video_id>.mp4
-│   └── ...
 ├── processing/
-│   ├── video_processing.py
-│   ├── audio_processing.py
-│   ├── ocr_processing.py
+│   ├── video_processing.py             # Qwen3-VL index
+│   ├── video_processing_v2.py          # multilingual CLIP index
+│   ├── ocr_processing.py               # PaddleOCR
+│   ├── audio_processing.py             # Faster-Whisper
 │   ├── Dockerfile.ocr
 │   ├── docker-compose.ocr.yml
 │   ├── requirements-ocr.txt
-│   └── data/
-│       ├── index_multivent.faiss
-│       ├── metadata_multivent.json
-│       ├── metadata_new_ocr.json
-│       └── metadata_audio.json
-└── evaluate/
-    └── evaluate_multivent_1K_full.py
+│   └── data/                            # index và metadata xử lý
+├── evaluate/
+│   ├── evaluate_multivent_1K_full.py   # Qwen3-VL + OCR + audio
+│   ├── evaluate_multivent_1k_full_v2.py # CLIP + OCR + audio
+│   └── evaluation_multivent_1k_full_v2_results.json
+├── evaluation_multivent_full_results.json # kết quả Qwen
+├── image/
+└── README.md
 ```
 
-## Yêu cầu môi trường
+`video/` và `processing/data/` chứa dữ liệu sinh ra, không cần thêm thủ công vào source code. Thứ tự row của FAISS index phải khớp với thứ tự metadata tương ứng.
 
-Khuyến nghị chạy trên Windows, PowerShell, Python 3.10 trở lên.
+## Môi trường
 
-Các pipeline khác nhau cần phần mềm bổ sung:
+Các script lấy đường dẫn mặc định tương đối từ vị trí của chính chúng. Hãy chạy lệnh từ thư mục `multivent_base_data` để các lệnh dưới đây dễ theo dõi.
 
-- Tải video: [yt-dlp](https://github.com/yt-dlp/yt-dlp), `ffmpeg`.
-- Audio: NVIDIA GPU, CUDA và các thư viện `faster-whisper`, `PyAV`.
-- Video embedding: NVIDIA GPU được khuyến nghị, `PyTorch`, `sentence-transformers`, `qwen-vl-utils`, `faiss-cpu` hoặc `faiss-gpu`, OpenCV.
-- OCR: Docker Desktop, Docker Compose và NVIDIA Container Toolkit/NVIDIA GPU support.
-- Evaluation: `faiss-cpu`, `torch`, `numpy`, `sentence-transformers`.
+```powershell
+cd C:\Users\ADMIN\Desktop\tan\multivent_base_data
+```
 
-Mọi script đều tính đường dẫn dựa trên vị trí của thư mục này, do đó nên chạy lệnh từ thư mục `multivent_base_data` thay vì `cd` sang thư mục con.
+Cần Python 3.10 trở lên. Mỗi pipeline có dependency và phần cứng riêng:
 
-## Bước 1: Tải video
+| Pipeline | Dependency / phần cứng |
+|---|---|
+| Tải video | `yt-dlp`, FFmpeg |
+| Qwen video embedding | PyTorch, `sentence-transformers`, `transformers>=4.57.0`, `qwen-vl-utils`, `accelerate`, OpenCV, `faiss-cpu`; GPU được khuyến nghị |
+| Multilingual CLIP | PyTorch, `sentence-transformers`, Pillow, OpenCV, `faiss-cpu`, `tqdm`; GPU được khuyến nghị |
+| OCR | Docker Desktop/Compose, NVIDIA GPU và Docker GPU support; image cài PaddleOCR |
+| Audio | `faster-whisper`, `av`; cấu hình hiện tại yêu cầu CUDA GPU |
+| Evaluation | PyTorch, `sentence-transformers`, `faiss-cpu`, NumPy |
 
-Script `prepare/download_videos.py` đọc URL từ `multivent_base.json` hoặc `multivent_base.csv`, tránh tải trùng video, tiếp tục tải file `.part` và ghi danh sách lỗi vào `prepare/download_failures.json`.
+Cài dependency cơ bản cho tải video và evaluator:
 
-Cài đặt công cụ:
+```powershell
+python -m pip install yt-dlp torch sentence-transformers faiss-cpu numpy
+```
+
+FFmpeg cần có trong PATH để yt-dlp ghép audio/video khi cần. Cài thêm `opencv-python`, `Pillow`, `tqdm` cho embedding pipeline nếu môi trường chưa có.
+
+## 1. Tải video
+
+`prepare/download_videos.py` đọc URL từ JSON hoặc CSV, loại ID trùng, bỏ qua video đã tải và tiếp tục download còn dang dở. Mặc định đọc `multivent_base.json` và lưu vào `video/`.
 
 ```powershell
 python -m pip install yt-dlp
 winget install Gyan.FFmpeg
-```
-
-Chạy thử, xem danh sách video còn thiếu mà không tải:
-
-```powershell
 python prepare/download_videos.py --dry-run
-```
-
-Tải tối đa 20 video để kiểm tra:
-
-```powershell
 python prepare/download_videos.py --limit 20 --delay 2
-```
-
-Tải toàn bộ:
-
-```powershell
 python prepare/download_videos.py
 ```
 
@@ -107,124 +97,109 @@ Nếu YouTube yêu cầu xác thực, có thể truyền cookie từ trình duy�
 
 ```powershell
 python prepare/download_videos.py --cookies-from-browser chrome
-python prepare/download_videos.py --cookies-from-browser firefox
 ```
 
-Các tham số chính:
+Tùy chọn thường dùng:
 
-- `--dataset`: file CSV/JSON dataset, mặc định `multivent_base.json`.
-- `--output-dir`: thư mục lưu video, mặc định `video`.
-- `--limit`: giới hạn số video trong lần chạy; `0` là tải tất cả.
-- `--delay`: giây chờ giữa hai lần tải.
-- `--retries`: số lần thử lại khi yt-dlp gặp lỗi.
-- `--concurrent-fragments`: số fragment tải song song.
-- `--format`: định dạng/video quality do yt-dlp sử dụng.
+| Tùy chọn | Ý nghĩa | Mặc định |
+|---|---|---|
+| `--dataset` | Dataset `.json` hoặc `.csv` | `multivent_base.json` |
+| `--output-dir` | Thư mục video | `video` |
+| `--limit N` | Tối đa N video trong lượt chạy; `0` nghĩa là tất cả | `0` |
+| `--delay SEC` | Thời gian nghỉ giữa các video | `1` |
+| `--retries N` | Số lần retry download/fragment | `10` |
+| `--concurrent-fragments N` | Số fragment tải đồng thời | `4` |
+| `--format` | Format selector của yt-dlp | MP4 ưu tiên |
+| `--dry-run` | Chỉ liệt kê video còn thiếu | tắt |
+| `--cookies-from-browser BROWSER` | Dùng cookie của Chrome/Firefox… | không dùng |
 
-File dạng định dạng riêng như `abc.f136.mp4` hoặc `.part` không được coi là video hoàn chỉnh trong pipeline xử lý.
+Lỗi download được ghi vào `prepare/download_failures.json`. File `.part` và file yt-dlp chưa ghép như `<id>.f136.mp4` không được xem là video hoàn chỉnh; pipeline embedding bỏ qua hậu tố format `.fNNN`.
 
-## Bước 2: Video embedding
+## 2. Tạo video embedding
 
-`processing/video_processing.py` đọc toàn bộ video trong `video/`, mã hóa bằng **Qwen/Qwen3-VL-Embedding-2B**, chuẩn hóa vector và tạo FAISS inner-product index.
-
-Cài đặt:
-
-```powershell
-python -m pip install torch torchvision torchaudio
-python -m pip install sentence-transformers "transformers>=4.57.0" qwen-vl-utils accelerate opencv-python faiss-cpu tqdm
-```
+### Nhánh A: Qwen3-VL-Embedding-2B
 
 Chạy:
 
 ```powershell
+python -m pip install "transformers>=4.57.0" qwen-vl-utils accelerate opencv-python tqdm faiss-cpu
 python processing/video_processing.py
 ```
 
-Cấu hình mặc định:
+Script mã hóa trực tiếp video với `Qwen/Qwen3-VL-Embedding-2B`, truncate về 768 chiều, chuẩn hóa vector và tạo `IndexFlatIP`.
 
-- Model: `Qwen/Qwen3-VL-Embedding-2B`
-- Chiều embedding: 768
-- Batch size: 1
-- Sampling: 1 fps, tối đa 48 frame/video
-- Thiết bị: CUDA nếu có, ngược lại CPU
-- Dữ liệu đầu ra nằm trong `processing/data/`
+| Cấu hình | Giá trị |
+|---|---|
+| Model | `Qwen/Qwen3-VL-Embedding-2B` |
+| Chiều vector | 768 |
+| Batch size | 1 video |
+| Sampling | 1 fps, tối đa 48 frame/video |
+| Token hình ảnh tối đa | 1.024/video |
+| Thiết bị | CUDA nếu khả dụng, nếu không dùng CPU |
 
 Đầu ra:
 
-- `processing/data/index_multivent.faiss`: FAISS `IndexFlatIP` với vector đã L2-normalize.
-- `processing/data/metadata_multivent.json`: metadata của từng row, thứ tự trùng với index.
-- `processing/data/thumbnails_multivent/`: thumbnail fallback nếu pipeline cần tạo frame đầu.
+- `processing/data/index_multivent.faiss`
+- `processing/data/metadata_multivent.json`
 
-File lỗi hoặc video không encode được sẽ được bỏ qua và metadata sẽ chỉ chứa các video encode thành công.
+Evaluator Qwen tái tạo vector từ FAISS index; không có file `.npy` riêng cho nhánh này. Video không đọc/encode được sẽ bị bỏ qua; metadata chỉ ghi các video thành công.
 
-## Bước 3: OCR
+### Nhánh B: multilingual CLIP ViT-B/32
 
-`processing/ocr_processing.py` lấy tối đa 4 frame phân bố đều trong từng video, sau đó chạy PaddleOCR theo ngôn ngữ trong dataset.
+Chạy:
 
-Ảnh Docker được định nghĩa trong:
+```powershell
+python processing/video_processing_v2.py
+```
 
-- `processing/Dockerfile.ocr`
-- `processing/docker-compose.ocr.yml`
-- `processing/requirements-ocr.txt`
+Script lấy mẫu frame đồng đều (1 fps, tối đa 48 frame/video), encode frame bằng image model, lấy trung bình các embedding đã chuẩn hóa rồi chuẩn hóa vector video lần nữa. Query phải dùng text model tương ứng để giữ chung không gian vector.
 
-Build Docker image:
+| Vai trò | Model |
+|---|---|
+| Text/query encoder | `sentence-transformers/clip-ViT-B-32-multilingual-v1` |
+| Image/frame encoder | `sentence-transformers/clip-ViT-B-32` |
+| Chiều vector hiện tại | 512 |
+| Batch frame | 8 |
+
+Đầu ra mặc định trong `processing/data/`:
+
+- `index_multivent_clip_vit_b32_multilingual.faiss`
+- `embeddings_multivent_clip_vit_b32_multilingual.npy`
+- `metadata_multivent_clip_vit_b32_multilingual.json`
+
+Có thể chỉ định input/output khác hoặc giới hạn số video:
+
+```powershell
+python processing/video_processing_v2.py --limit 20
+python processing/video_processing_v2.py --videos-dir .\video --out-dir .\processing\data
+```
+
+Ba file index, embeddings và metadata phải cùng được tạo từ một lượt xử lý và có cùng thứ tự row. Evaluator v2 kiểm tra số row/chiều vector giữa các file trước khi chạy.
+
+## 3. Nhận diện chữ bằng OCR
+
+`processing/ocr_processing.py` đọc video trong `video/`, lấy tối đa 4 frame cách đều, rồi chạy PaddleOCR theo ngôn ngữ của record. Mỗi video có một entry; video không có chữ vẫn có thể có `ocr` rỗng.
+
+OCR hiện được đóng gói bằng Docker:
 
 ```powershell
 cd processing
 docker compose -f docker-compose.ocr.yml build
-```
-
-Chạy OCR:
-
-```powershell
 docker compose -f docker-compose.ocr.yml run --rm ocr
+cd ..
 ```
 
-Hoặc quay lại thư mục gốc:
+Compose mount video và dataset read-only, ghi kết quả ra host trong `processing/data/`, đồng thời dùng volume để cache model. Cấu hình PaddleOCR hiện dùng GPU và image PaddlePaddle 2.6.1/CUDA 11.7.
 
-```powershell
-docker compose -f processing/docker-compose.ocr.yml run --rm ocr
-```
+Ánh xạ ngôn ngữ: `english → en`, `chinese → ch`, `korean → korean`, `russian → ru`, `arabic → arabic`.
 
-Lệnh Compose thứ hai dùng đường dẫn compose tương đối; lệnh này phụ thuộc Docker Compose parse đường dẫn volume theo vị trí file Compose. Cách ổn định nhất là `cd processing` trước khi chạy.
+Đầu ra: `processing/data/metadata_new_ocr.json`. Các field chính gồm `video_id`, `video`, `path`, `start`, `end`, `ocr` và `ocr_phrases` (`text`, `score`). OCR xử lý video không có record/ngôn ngữ được hỗ trợ bằng cách bỏ qua và ghi log.
 
-Compose mount:
+## 4. Speech-to-text
 
-- `../video/` vào container ở chế độ read-only.
-- `../multivent_base.json` vào container ở chế độ read-only.
-- `./data/` để lưu kết quả ra máy host.
-- Named volume `ocr_model_cache` để cache model PaddleOCR.
+`processing/audio_processing.py` giải mã track audio về mono 16 kHz và chạy Faster-Whisper `small` theo ngôn ngữ khai báo trong dataset. Video không có audio hoặc không phát hiện speech vẫn được ghi với transcript rỗng.
 
-Cấu hình OCR:
-
-| Ngôn ngữ trong JSON | Mã PaddleOCR |
-|---|---|
-| `english` | `en` |
-| `chinese` | `ch` |
-| `korean` | `korean` |
-| `russian` | `ru` |
-| `arabic` | `arabic` |
-
-Đầu ra: `processing/data/metadata_new_ocr.json`.
-
-Mỗi record gồm:
-
-- `video_id`, `video`, `path`, `clip_path`
-- `start` và `end`
-- `ocr`: toàn bộ text OCR ghép bằng newline
-- `ocr_phrases`: từng cụm text kèm confidence `score`
-
-PaddleOCR yêu cầu NVIDIA GPU trong cấu hình hiện tại (`use_gpu=True`) và image PaddlePaddle 2.6.1 với CUDA 11.7.
-
-## Bước 4: Speech-to-text
-
-`processing/audio_processing.py`:
-
-1. Giải mã audio trực tiếp sang mono 16 kHz.
-2. Chạy Faster-Whisper theo ngôn ngữ của từng video.
-3. Giữ câu, timestamp và confidence.
-4. Tạo entry rỗng cho video không có track audio hoặc không phát hiện được speech.
-
-Cài đặt:
+Cài dependency:
 
 ```powershell
 python -m pip install faster-whisper av
@@ -236,190 +211,100 @@ Chạy:
 python processing/audio_processing.py
 ```
 
-Cấu hình mặc định:
+Cấu hình chính: CUDA, `float16`, beam size 1, 8 worker giải mã, 4 worker Whisper, sample rate 16 kHz. Script hiện cấu hình CUDA cố định, nên cần GPU NVIDIA/CUDA; không tự chuyển sang CPU.
 
-- Model: Whisper `small`
-- Device: CUDA
-- Compute type: `float16`
-- Beam size: 1
-- Audio decode workers: 8
-- Whisper workers: 4
-- Sample rate: 16 kHz
+Đầu ra: `processing/data/metadata_audio.json`. Mỗi record gồm `video_id`, `video`, `path`, `start`, `end`, `audio` và `audio_phrases` (`text`, `score`, `start`, `end`). Ngôn ngữ được ánh xạ sang mã Whisper: `english → en`, `chinese → zh`, `korean → ko`, `russian → ru`, `arabic → ar`.
 
-Đầu ra: `processing/data/metadata_audio.json`.
+## 5. Đánh giá retrieval
 
-Mỗi record gồm:
+Cả hai evaluator dùng `video_description` làm query mặc định, đánh giá query trên candidate pool video có trong index, rồi báo cáo R@1, R@5, R@10, MRR, median rank và mean rank tổng thể/theo ngôn ngữ. OCR/audio là BM25 riêng; bonus chỉ cộng khi score qua ngưỡng và có ít nhất một term hiếm trong caption.
 
-- `video_id`, `video`, `path`, `clip_path`
-- `start`, `end`
-- `audio`: toàn bộ transcript ghép bằng newline
-- `audio_phrases`: mỗi câu có `text`, `score`, `start`, `end`
-
-Script có yêu cầu CUDA trong cấu hình mặc định. CPU không được bật tự động cho audio pipeline.
-
-## Bước 5: Evaluation
-
-`evaluate/evaluate_multivent_1K_full.py` không xử lý lại video. Script đọc các file offline sau:
-
-```text
-processing/data/index_multivent.faiss
-processing/data/metadata_multivent.json
-processing/data/metadata_new_ocr.json
-processing/data/metadata_audio.json
-multivent_base.json
-```
-
-Cài đặt:
-
-```powershell
-python -m pip install torch sentence-transformers faiss-cpu numpy
-```
-
-Chạy evaluation mặc định:
+### Qwen evaluator
 
 ```powershell
 python evaluate/evaluate_multivent_1K_full.py
 ```
 
-Kết quả mặc định được ghi vào `evaluation_multivent_full_results.json`.
+Mặc định dùng:
 
-Chạy nhanh với 50 query:
+- `processing/data/index_multivent.faiss`
+- `processing/data/metadata_multivent.json`
+- `processing/data/metadata_new_ocr.json`
+- `processing/data/metadata_audio.json`
+- Model query: `Qwen/Qwen3-VL-Embedding-2B`
+
+Kết quả mặc định: `evaluation_multivent_full_results.json` ở thư mục gốc.
+
+### CLIP evaluator
+
+```powershell
+python evaluate/evaluate_multivent_1k_full_v2.py
+```
+
+Mặc định dùng:
+
+- `processing/data/index_multivent_clip_vit_b32_multilingual.faiss`
+- `processing/data/embeddings_multivent_clip_vit_b32_multilingual.npy`
+- `processing/data/metadata_multivent_clip_vit_b32_multilingual.json`
+- OCR/audio metadata như nhánh Qwen
+- Model query: `sentence-transformers/clip-ViT-B-32-multilingual-v1`
+
+Kết quả mặc định: `evaluate/evaluation_multivent_1k_full_v2_results.json`.
+
+Cả hai evaluator hỗ trợ `--limit N`, `--batch-size N`, `--query-field FIELD`, `--bonus-weights OCR AUDIO`, `--ocr-min-score`, `--audio-min-score`, `--rare-ratio`, `--output PATH`, cùng đường dẫn tùy chỉnh `--json`, `--index`, `--metadata`, `--ocr`, `--audio`. Evaluator CLIP v2 có thêm `--embeddings PATH`.
+
+Ví dụ chạy nhanh:
 
 ```powershell
 python evaluate/evaluate_multivent_1K_full.py --limit 50 --batch-size 4
+python evaluate/evaluate_multivent_1k_full_v2.py --limit 50 --batch-size 4
 ```
 
-Thay đổi ngưỡng bonus:
+Tham số fusion mặc định ở cả hai evaluator: bonus weights OCR/audio `0.05/0.05`, BM25 min score `15/15`, rare ratio `0.01`, batch query `8`. Chỉnh ngưỡng/trọng số không cần tạo lại video embedding; thay model, frame sampling hoặc video corpus thì cần tạo lại index tương ứng.
 
-```powershell
-python evaluate/evaluate_multivent_1K_full.py --ocr-min-score 12 --audio-min-score 12
-python evaluate/evaluate_multivent_1K_full.py --bonus-weights 0.3 0.3
-```
+Thời gian trong JSON và terminal tên là `encoding_and_scoring_seconds` và `average_seconds_per_query`. Phép đo hiện bắt đầu sau khi tải model và kết thúc sau khi encode query, tính raw embedding/BM25 scores; không bao gồm tải dữ liệu/model ban đầu hay toàn bộ phần xuất báo cáo.
 
-Các tùy chọn quan trọng:
+## 6. Kết quả đã ghi nhận
 
-| Tùy chọn | Ý nghĩa | Mặc định |
-|---|---|---:|
-| `--json` | File dataset/query | `multivent_base.json` |
-| `--index` | FAISS index | `processing/data/index_multivent.faiss` |
-| `--metadata` | Metadata tương ứng FAISS | `processing/data/metadata_multivent.json` |
-| `--ocr` | Metadata OCR | `processing/data/metadata_new_ocr.json` |
-| `--audio` | Metadata transcript | `processing/data/metadata_audio.json` |
-| `--bonus-weights OCR AUDIO` | Trọng số bonus OCR và audio | `0.05 0.05` |
-| `--ocr-min-score` | Ngưỡng BM25 OCR | `15` |
-| `--audio-min-score` | Ngưỡng BM25 audio | `15` |
-| `--rare-ratio` | Tỉ lệ xuất hiện tối đa để một từ được coi là rare trong caption | `0.01` |
-| `--batch-size` | Batch khi encode truy vấn | `8` |
-| `--limit N` | Chỉ đánh giá N query đầu tiên | Tất cả |
-| `--output` | File JSON kết quả tùy chỉnh | `evaluation_multivent_full_results.json` |
+Hai kết quả dưới đây được chạy trên cùng 1.406 query/candidate và dùng cùng OCR/audio metadata. Đây là hai không gian embedding riêng, không so sánh thời gian tổng end-to-end nếu thiết bị/cache khác nhau.
 
-### Cách fusion hoạt động
+### Qwen3-VL-Embedding-2B (768 chiều)
 
-- VLM tạo cosine score giữa truy vấn và từng vector video.
-- OCR và audio chạy BM25 riêng lẻ, có loại stopword và URL.
-- CJK được chia thành character bigram; Korean dùng character bigram; Arabic được chuẩn hóa trước khi matching.
-- OCR/audio chỉ cộng bonus khi BM25 vượt ngưỡng và query có ít nhất một từ rare giữa các caption.
-- Điểm cuối:
+| Phương pháp | R@1 | R@5 | R@10 | MRR | Median Rank | Mean Rank |
+|---|---:|---:|---:|---:|---:|---:|
+| VLM | 31.22% | 61.02% | 73.40% | 0.4448 | 4.0 | 38.52 |
+| OCR | 30.94% | 49.86% | 54.13% | 0.3942 | 6.0 | 466.21 |
+| Audio | 34.64% | 45.16% | 48.01% | 0.3936 | 25.0 | 558.09 |
+| VLM+OCR | 41.25% | 69.20% | 78.45% | 0.5353 | 2.0 | 35.55 |
+| VLM+Audio | 44.74% | 68.35% | 77.81% | 0.5540 | 2.0 | 34.99 |
+| VLM+OCR+Audio | 48.58% | 71.98% | 79.66% | 0.5888 | 2.0 | 33.53 |
 
-```text
-final = z_score(VLM) + 0.05 * bonus_ocr + 0.05 * bonus_audio
-```
+Thời gian encode query và chấm điểm: **245.590 giây tổng**, trung bình **0.1747 giây/query**. Không tính tải dữ liệu/model ban đầu.
 
-Nếu không có bonus, thứ hạng chỉ theo VLM.
+### Multilingual CLIP ViT-B/32 (512 chiều)
 
-## Định dạng output
+| Phương pháp | R@1 | R@5 | R@10 | MRR | Median Rank | Mean Rank |
+|---|---:|---:|---:|---:|---:|---:|
+| CLIP | 8.46% | 23.68% | 30.80% | 0.1597 | 57.0 | 199.71 |
+| OCR | 30.94% | 49.86% | 54.13% | 0.3942 | 6.0 | 466.21 |
+| Audio | 34.64% | 45.16% | 48.01% | 0.3936 | 25.0 | 558.09 |
+| CLIP+OCR | 26.67% | 45.95% | 53.41% | 0.3566 | 7.5 | 124.35 |
+| CLIP+Audio | 35.42% | 49.93% | 56.76% | 0.4242 | 6.0 | 121.05 |
+| CLIP+OCR+Audio | 41.11% | 58.11% | 64.51% | 0.4898 | 3.0 | 99.72 |
 
-### Metadata video embedding
+Thời gian encode query và chấm điểm: **16.134 giây tổng**, trung bình **0.0115 giây/query**. Không tính tải dữ liệu/model ban đầu.
 
-```json
-{
-  "video_id": "t8lY-rjy7-Y",
-  "video": "t8lY-rjy7-Y.mp4",
-  "path": "C:\\...\\video\\t8lY-rjy7-Y.mp4",
-  "duration": 112.5
-}
-```
+## 7. Định dạng kết quả
 
-### Metadata OCR
+FAISS index sử dụng `IndexFlatIP` với embedding L2-normalized, do đó inner product tương ứng cosine similarity. Metadata có một object cho mỗi row index; `video_id` là khóa ghép với query/dataset.
 
-```json
-{
-  "video_id": "t8lY-rjy7-Y",
-  "video": "t8lY-rjy7-Y.mp4",
-  "start": 0.0,
-  "end": 112.5,
-  "ocr": "dòng OCR thứ nhất\ndòng OCR thứ hai",
-  "ocr_phrases": [
-    {
-      "text": "dòng OCR thứ nhất",
-      "score": 0.9821
-    }
-  ]
-}
-```
+OCR/audio metadata lưu chuỗi đầy đủ ở `ocr`/`audio` và các phrase/segment riêng ở `ocr_phrases`/`audio_phrases`. File kết quả evaluation có `evaluation` (cấu hình và input), `metrics`, breakdown theo ngôn ngữ, `timing` và `results` chi tiết từng query/top-10.
 
-### Metadata audio
+## Ghi chú vận hành
 
-```json
-{
-  "video_id": "t8lY-rjy7-Y",
-  "video": "t8lY-rjy7-Y.mp4",
-  "start": 0.0,
-  "end": 112.5,
-  "audio": "nội dung transcript",
-  "audio_phrases": [
-    {
-      "text": "nội dung transcript",
-      "score": 0.9312,
-      "start": 1.25,
-      "end": 4.8
-    }
-  ]
-}
-```
-
-## Quy trình chạy khuyến nghị
-
-Từ thư mục gốc:
-
-```powershell
-# 1. Tải video còn thiếu
-python prepare/download_videos.py
-
-# 2. Tạo embedding video
-python processing/video_processing.py
-
-# 3. Chạy OCR bằng Docker
-cd processing
-docker compose -f docker-compose.ocr.yml run --rm ocr
-cd ..
-
-# 4. Chạy transcription
-python processing/audio_processing.py
-
-# 5. Đánh giá và tạo kết quả
-python evaluate/evaluate_multivent_1K_full.py
-```
-
-Sau bước trên, kiểm tra `evaluation_multivent_full_results.json` để xem R@1, R@5, R@10, MRR, Median Rank, Mean Rank và kết quả theo từng ngôn ngữ.
-
-## Kết quả đánh giá hiện có
-
-File `evaluation_multivent_full_results.json` hiện đánh giá 1.406 query/candidate trên embedding 768 chiều. Một số metric tổng thể đã ghi nhận:
-
-| Phương pháp | R@1 | R@5 | R@10 | MRR |
-|---|---:|---:|---:|---:|
-| VLM | 31.22% | 61.02% | 73.40% | 0.4448 |
-| OCR | 30.94% | 49.86% | 54.13% | 0.3942 |
-| Audio | 34.64% | 45.16% | 48.01% | 0.3936 |
-| Fusion | 48.58% | 71.98% | 79.66% | 0.5888 |
-
-Fusion cải thiện R@1 và MRR so với từng nguồn độc lập trong kết quả hiện tại. Các số liệu chi tiết theo từng ngôn ngữ có trong `evaluation_multivent_full_results.json`.
-
-## Ghi chú
-
-- Không xóa hoặc đổi tên file video sau khi tạo index. Metadata phải khớp thứ tự row của FAISS.
-- Khi thay model embedding hoặc tham số instruction/sampling, phải chạy lại `video_processing.py`.
-- Khi thay OCR/audio metadata hoặc ngưỡng fusion, chỉ cần chạy lại evaluator; không cần encode lại video.
-- Với file corrupted hoặc không thể đọc, audio/OCR/video pipeline có cơ chế bỏ qua ở từng mức tương ứng.
-- Kết quả phụ thuộc cache model, GPU, phiên bản thư viện và chất lượng file video đã tải.
+- Không đổi tên/xóa video hoặc sắp xếp lại embedding, metadata riêng lẻ sau khi tạo index. Nếu thay video corpus, tạo lại cả bộ artifact của model tương ứng.
+- Qwen và CLIP có dimension/model khác nhau; tuyệt đối không đưa text embedding của model này so với video embedding của model kia.
+- File `metadata_new_ocr.json` và `metadata_audio.json` được dùng chung giữa hai evaluator vì chúng là tín hiệu BM25 độc lập với không gian embedding.
+- Video lỗi có thể bị skip trong lúc tạo embedding; kiểm tra log `[SKIP]` và số vector/metadata đã lưu.
+- `prepare/download_videos.py` có thể resume; kiểm tra `prepare/download_failures.json` sau lượt tải.
+- Kết quả phụ thuộc phiên bản model, thiết bị, CUDA, batch size và artifacts đầu vào. Thời gian average/query là tổng thời gian encode/scoring chia số query, không phải latency được đo riêng cho mỗi query.
