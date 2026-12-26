@@ -31,12 +31,15 @@ tan/
 │   ├── processing/
 │   └── evaluate/
 ├── demo/
-│   ├── dataset_build/          # Xây dựng và đánh giá tập video tiếng Việt
+│   ├── dataset_build/           # Pipeline tập video tiếng Việt (README riêng)
 │   │   ├── preparation/
 │   │   ├── processing/
 │   │   ├── evaluate/
 │   │   ├── raw/
-│   │   └── clips/
+│   │   ├── clips/
+│   │   ├── paths.py
+│   │   ├── requirements.txt
+│   │   └── README.md
 │   ├── backend/                # Flask API tìm kiếm và phục vụ video
 │   └── frontend/               # HTML, CSS, JavaScript
 └── README.md
@@ -61,13 +64,13 @@ tan/
 | MSVD test | 670 | 27.763 | Toàn bộ caption của video test | 218 / 0 |
 | TextVR test | 2.727 | 2.727 | Caption đầu tiên của mỗi video | 2.726 / 0 |
 | MultiVENT khả dụng | 1.406 | 1.406 | `video_description` của mỗi video | 1.192 / 1.027 |
-| Tập tiếng Việt | 430 | 1.550 | Truy vấn theo nhóm visual, OCR, speech | Theo artifacts của pipeline |
+| Tập tiếng Việt | 430 | 1.570 | Truy vấn theo nhóm visual, OCR, speech | Theo artifacts của pipeline |
 
 Đây là số lượng của các lần chạy được báo cáo, không đồng nghĩa với quy mô đầy đủ của dataset gốc. MultiVENT có 2.396 bản ghi metadata thuộc năm ngôn ngữ: English, Korean, Chinese, Russian và Arabic; kết quả chỉ sử dụng 1.406 video khả dụng. Tên script chứa `1K` không có nghĩa lần chạy này chỉ có 1.000 video.
 
 MSVD có các split train/val/test lần lượt **1.200 / 100 / 670 video**, tương ứng **48.774 / 4.290 / 27.763 caption**. Các script fine-tuning dùng train và validation; kết quả trong README là test. TextVR có 10.596 bản ghi annotation train, trong khi thư mục video train hiện có 7.869 video; không nên suy ra số video tải được chỉ từ annotation.
 
-Trên tập tiếng Việt, 1.550 truy vấn gồm **868 visual, 153 OCR và 529 speech**. Đây là tập thực nghiệm nội bộ; cần kiểm tra cách tạo truy vấn và phân tách dữ liệu trước khi diễn giải khả năng khái quát hóa.
+Trên tập tiếng Việt hiện có 1.570 truy vấn. Đây là tập thực nghiệm nội bộ; cần kiểm tra cách tạo truy vấn và phân tách dữ liệu trước khi diễn giải khả năng khái quát hóa. Quy trình, cấu hình và số liệu chi tiết được ghi trong [README của dataset_build](demo/dataset_build/README.md).
 
 ### 3.2. Chỉ số
 
@@ -186,20 +189,34 @@ Qwen fusion tăng R@1 **17,36 điểm phần trăm** so với VLM. Cả OCR và 
 
 Nguồn: [Qwen JSON](multivent_base_data/evaluation_multivent_full_results.json), [CLIP đa ngôn ngữ JSON](multivent_base_data/evaluate/evaluation_multivent_1k_full_v2_results.json).
 
-### 5.4. Tiếng Việt — 430 clip, 1.550 truy vấn
+### 5.4. Tiếng Việt — 430 clip, 1.570 truy vấn
+
+Kết quả retrieval trên phiên bản hiện tại của 1.570 query:
 
 | Phương pháp | R@1 | R@5 | R@10 | MRR | MdR |
 |---|---:|---:|---:|---:|---:|
-| Qwen — VLM | 28,19% | 54,45% | 66,58% | 0,4072 | 4,0 |
-| Qwen + OCR + ASR (bonus) | 41,29% | 70,19% | 80,84% | 0,5403 | 2,0 |
-| Qwen + OCR + ASR (RRF) | 20,77% | 50,06% | 67,23% | 0,3494 | 5,0 |
-| Qwen bonus + video rerank top-15, alpha=0,5 | **45,55%** | **75,10%** | **83,23%** | **0,5857** | **2,0** |
-| CLIP đa ngôn ngữ | 11,81% | 29,74% | 39,03% | 0,2104 | 19,0 |
-| CLIP đa ngôn ngữ + OCR + ASR (bonus) | 29,16% | 49,74% | 60,71% | 0,3982 | 6,0 |
+| Qwen — VLM | 23,57% | 50,70% | 62,80% | 0,3661 | 5,0 |
+| Qwen + OCR (bonus) | 32,48% | 61,97% | 73,63% | 0,4589 | 3,0 |
+| Qwen + ASR (bonus) | 35,41% | 62,93% | 73,31% | 0,4838 | 3,0 |
+| Qwen + OCR + ASR (bonus) | **39,17%** | **68,73%** | **79,17%** | **0,5253** | **2,0** |
+| Qwen + OCR + ASR (RRF) | 20,89% | 49,43% | 65,86% | 0,3428 | 6,0 |
 
-Trên nhánh Qwen, reranking tăng R@1 khoảng **4,26 điểm phần trăm** so với bonus fusion. Tỷ lệ video đúng nằm trong top-15 đầu vào là **86,00%**, cho thấy giới hạn do bước truy hồi ứng viên. RRF kém hơn bonus ở cấu hình đã chạy; không thể suy ra mọi cấu hình RRF đều kém hơn.
+| Phương pháp | R@1 | R@5 | R@10 | MRR | MdR |
+|---|---:|---:|---:|---:|---:|
+| CLIP multilingual | 11,66% | 29,17% | 39,30% | 0,2082 | 18,0 |
+| CLIP + OCR (bonus) | 25,03% | 45,41% | 56,18% | 0,3529 | 7,0 |
+| CLIP + ASR (bonus) | 27,52% | 47,45% | 56,56% | 0,3725 | 7,0 |
+| CLIP + OCR + ASR (bonus) | **30,57%** | **51,40%** | **62,42%** | **0,4129** | **5,0** |
+| CLIP + OCR + ASR (RRF) | 14,78% | 38,92% | 50,51% | 0,2678 | 10,0 |
 
-Nguồn: [retrieval Qwen](demo/dataset_build/evaluate/results/eval_queries_results.json), [retrieval CLIP đa ngôn ngữ](demo/dataset_build/evaluate/results/eval_queries_results_clip_vit_b32_multilingual.json), [reranking Qwen](demo/dataset_build/evaluate/results/eval_rerank_results.json). Thư mục kết quả còn có CLIP chuẩn và thí nghiệm quét alpha cho reranking CLIP; các biến thể đó không được dùng để khẳng định cấu hình tối ưu trên tập test độc lập.
+Trong kết quả này, bonus Qwen với OCR và ASR đạt R@5, R@10, MRR và MdR tốt nhất
+trong các cấu hình Qwen được liệt kê; ASR đơn lẻ đạt R@1 cao nhất. Trên CLIP,
+bonus ba nguồn cho R@5, R@10 và MdR tốt nhất, còn ASR đơn lẻ đạt R@1 và MRR cao
+nhất. Thời gian đánh giá: Qwen 60,846 giây (0,0388 giây/query), CLIP 11,658
+giây (0,0074 giây/query). Đây là thời gian truy hồi/evaluation được đo, không
+bao gồm xử lý video, ASR/OCR hay tạo index.
+
+Nguồn chi tiết và hướng dẫn chạy: [README dataset_build](demo/dataset_build/README.md).
 
 ## 6. Thời gian đánh giá
 
@@ -216,9 +233,8 @@ Thời gian trung bình được tính bằng **tổng thời gian đoạn mã �
 | TextVR — CLIP | 2.727 | 12,314 | 0,0045 |
 | MultiVENT — Qwen | 1.406 | 245,590 | 0,1747 |
 | MultiVENT — CLIP đa ngôn ngữ | 1.406 | 16,134 | 0,0115 |
-| Tiếng Việt — Qwen retrieval | 1.550 | 39,942 | 0,0258 |
-| Tiếng Việt — CLIP đa ngôn ngữ retrieval | 1.550 | 7,772 | 0,0050 |
-| Tiếng Việt — Qwen reranking | 1.550 | 71,688 | 0,0463 |
+| Tiếng Việt — Qwen retrieval | 1.570 | 60,846 | 0,0388 |
+| Tiếng Việt — CLIP đa ngôn ngữ retrieval | 1.570 | 11,658 | 0,0074 |
 
 Các giá trị trung bình đã làm tròn theo cách hiển thị của evaluator. **Không dùng bảng này để kết luận model nào nhanh hơn theo cùng một chuẩn benchmark**, vì:
 
